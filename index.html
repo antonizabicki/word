@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dokument - Word</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <style>
+        /* Główne style */
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: #f3f2f1; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+
+        /* Nagłówek Word Online */
+        .header { background-color: #0f6cbd; color: white; height: 48px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; user-select: none; z-index: 20; }
+        .header-left { display: flex; align-items: center; gap: 8px; }
+        .app-icon { font-size: 16px; cursor: pointer; padding: 8px; border-radius: 4px; display: flex; align-items: center; }
+        .app-icon:hover { background-color: rgba(255,255,255,0.1); }
+        .app-name { font-size: 16px; font-weight: 600; display: flex; align-items: center; padding: 4px; border-radius: 4px; }
+        
+        .search-bar { background-color: rgba(255, 255, 255, 0.15); border-radius: 4px; display: flex; align-items: center; width: 400px; height: 32px; padding: 0 10px; gap: 10px; }
+        .search-bar input { background: transparent; border: none; color: white; outline: none; flex-grow: 1; font-family: inherit; font-size: 14px;}
+        .search-bar input::placeholder { color: rgba(255,255,255,0.9); }
+        .user-profile { width: 32px; height: 32px; border-radius: 50%; background-color: #d13438; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 14px; }
+
+        /* Wstążka menu */
+        .ribbon-tabs { background-color: #ffffff; display: flex; padding: 0 16px; border-bottom: 1px solid #e1dfdd; user-select: none; margin-top: 8px; z-index: 20; }
+        .tab { padding: 6px 16px; font-size: 13px; color: #242424; cursor: pointer; position: relative; border-radius: 4px 4px 0 0; }
+        .tab:hover { background-color: #f3f2f1; }
+        .tab.active { font-weight: 600; color: #0f6cbd; }
+        .tab.active::after { content: ''; position: absolute; bottom: -1px; left: 16px; right: 16px; height: 3px; background-color: #0f6cbd; border-radius: 3px 3px 0 0; }
+        .tab.file-tab { background-color: #0f6cbd; color: white; margin-right: 8px; padding: 6px 20px; }
+        .tab.file-tab:hover { background-color: #0c5398; }
+
+        /* Pasek narzędzi */
+        .ribbon { background-color: #ffffff; display: flex; padding: 8px 16px; gap: 16px; border-bottom: 1px solid #e1dfdd; box-shadow: 0 2px 4px rgba(0,0,0,0.02); z-index: 10; user-select: none; }
+        .tool-group { display: flex; align-items: center; gap: 4px; padding-right: 16px; border-right: 1px solid #e1dfdd; }
+        .tool-group:last-child { border-right: none; }
+        
+        .tool-btn { background: transparent; border: 1px solid transparent; border-radius: 4px; padding: 6px; cursor: pointer; color: #242424; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: 0.1s; font-size: 14px; }
+        .tool-btn:hover { background-color: #f3f2f1; border-color: #e1dfdd;}
+        
+        .tool-btn.large-btn { min-width: 56px; height: 60px; font-size: 12px; }
+        .tool-btn.large-btn i { font-size: 24px; margin-bottom: 6px; color: #f2c811; }
+        .tool-btn.large-btn i.fa-wand-magic-sparkles { color: #0f6cbd; }
+        .tool-btn.large-btn i.fa-paste { color: #0f6cbd; }
+        .tool-btn.large-btn i.fa-file-circle-plus { color: #107c41; }
+        
+        .tool-btn.icon-btn { min-width: 28px; height: 28px; padding: 0; }
+        .font-group, .paragraph-group { display: flex; flex-direction: column; gap: 4px; }
+        .font-controls-row { display: flex; gap: 4px; align-items: center; }
+
+        select.tool-select { padding: 4px 24px 4px 8px; border: 1px solid transparent; border-radius: 4px; background-color: transparent; font-family: inherit; font-size: 13px; color: #242424; cursor: pointer; appearance: none; background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%23242424%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E"); background-repeat: no-repeat; background-position: right 6px center; background-size: 8px auto; }
+        select.tool-select:hover { border: 1px solid #c8c6c4; }
+        select.tool-select.size-select { width: 60px; }
+
+        /* Pulpit roboczy - obszar ze scrollem */
+        .workspace { flex-grow: 1; overflow-y: auto; background-color: #f3f2f1; position: relative; }
+        
+        /* Kontener trzymający strony razem, by łatwo można było używać lupy/zooma */
+        .document-wrapper { display: flex; flex-direction: column; align-items: center; padding: 40px 0; gap: 20px; transform-origin: top center; transition: transform 0.2s ease; }
+
+        /* Klasa pojedynczej strony */
+        .page {
+            flex-shrink: 0;
+            box-sizing: border-box;
+            width: 210mm;
+            height: 297mm; /* Zablokowany rozmiar A4 */
+            background-color: white;
+            box-shadow: 0px 2px 10px rgba(0, 0, 0, 0.1);
+            padding: 25.4mm;
+            outline: none;
+            font-family: 'Calibri', sans-serif;
+            font-size: 12pt;
+            line-height: 1.5;
+            color: #000;
+            word-wrap: break-word;
+            overflow: hidden; /* Ucinanie wszystkiego co wychodzi za stronę */
+        }
+
+        /* Tryb czystego eksportu PDF */
+        .document-wrapper.pdf-mode { padding: 0 !important; gap: 0 !important; transform: scale(1) !important; background: white;}
+        .document-wrapper.pdf-mode .page { box-shadow: none !important; page-break-after: always; }
+
+        /* Okno Ustawień Modalu */
+        .modal-overlay {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            background: rgba(0,0,0,0.4); z-index: 100; justify-content: center; align-items: center;
+        }
+        .modal { background: white; padding: 24px; border-radius: 8px; width: 600px; max-width: 90%; box-shadow: 0 12px 28px rgba(0,0,0,0.2); }
+        .modal h2 { margin-bottom: 16px; font-size: 18px; color: #242424; font-weight: 600;}
+        .modal textarea { width: 100%; height: 250px; padding: 12px; font-family: inherit; font-size: 14px; border: 1px solid #d1d1d1; border-radius: 4px; resize: none; margin-bottom: 16px; outline: none; }
+        .modal textarea:focus { border-color: #0f6cbd; }
+        .modal-btns { display: flex; justify-content: flex-end; gap: 8px; }
+        .modal-btns button { padding: 6px 16px; border: none; border-radius: 4px; cursor: pointer; font-size: 14px; font-weight: 600; }
+        .btn-cancel { background: transparent; color: #242424; border: 1px solid #d1d1d1; }
+        .btn-cancel:hover { background: #f3f2f1; }
+        .btn-save { background: #0f6cbd; color: white; }
+        .btn-save:hover { background: #0c5398; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <div class="header-left">
+            <div class="app-icon"><i class="fa-solid fa-grip"></i></div>
+            <div class="app-name">
+                <i class="fa-solid fa-file-word" style="color: #fff; margin-right: 8px; font-size: 18px;"></i> Word
+            </div>
+        </div>
+        <div class="search-bar">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" placeholder="Wyszukaj (Alt+Q)" disabled>
+        </div>
+        <div class="user-profile">U</div>
+    </div>
+
+    <div class="ribbon-tabs">
+        <div class="tab file-tab" onclick="downloadPDF()" title="Zapisz jako plik PDF">Plik</div>
+        <div class="tab active">Narzędzia główne</div>
+        <div class="tab">Wstawianie</div>
+        <div class="tab">Układ</div>
+        <div class="tab">Odwołania</div>
+        <div class="tab">Recenzja</div>
+        <div class="tab">Widok</div>
+    </div>
+
+    <div class="ribbon">
+        <!-- Grupa sterowania Botem i Paginacją -->
+        <div class="tool-group">
+            <button class="tool-btn large-btn" id="modeBtn" onclick="toggleMode()">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                <span id="modeText">Asystent</span>
+            </button>
+            <button class="tool-btn large-btn" onclick="openSettings()">
+                <i class="fa-solid fa-paste"></i>
+                <span>Tekst asystenta</span>
+            </button>
+            <button class="tool-btn large-btn" onclick="addPage()">
+                <i class="fa-solid fa-file-circle-plus"></i>
+                <span>Nowa strona</span>
+            </button>
+        </div>
+
+        <!-- Formatowanie czcionki -->
+        <div class="tool-group font-group">
+            <div class="font-controls-row">
+                <select id="fontFamily" class="tool-select" onchange="changeFont()">
+                    <option value="Calibri" selected>Calibri</option>
+                    <option value="Arial">Arial</option>
+                    <option value="Times New Roman">Times New Roman</option>
+                    <option value="Verdana">Verdana</option>
+                    <option value="Courier New">Courier New</option>
+                </select>
+                <select id="fontSize" class="tool-select size-select" onchange="changeFontSize()">
+                    <option value="1">8</option>
+                    <option value="2">10</option>
+                    <option value="3" selected>12</option>
+                    <option value="4">14</option>
+                    <option value="5">18</option>
+                    <option value="6">24</option>
+                    <option value="7">36</option>
+                </select>
+            </div>
+            <div class="font-controls-row format-row">
+                <button class="tool-btn icon-btn" onclick="formatText('bold')"><i class="fa-solid fa-bold"></i></button>
+                <button class="tool-btn icon-btn" onclick="formatText('italic')"><i class="fa-solid fa-italic"></i></button>
+                <button class="tool-btn icon-btn" onclick="formatText('underline')"><i class="fa-solid fa-underline"></i></button>
+                <button class="tool-btn icon-btn" onclick="formatText('strikeThrough')"><i class="fa-solid fa-strikethrough"></i></button>
+            </div>
+        </div>
+        
+        <!-- Narzędzia akapitu -->
+        <div class="tool-group paragraph-group">
+            <div class="font-controls-row format-row">
+                <button class="tool-btn icon-btn" onclick="formatText('insertUnorderedList')"><i class="fa-solid fa-list-ul"></i></button>
+                <button class="tool-btn icon-btn" onclick="formatText('insertOrderedList')"><i class="fa-solid fa-list-ol"></i></button>
+            </div>
+            <div class="font-controls-row format-row">
+                <button class="tool-btn icon-btn" onclick="formatText('justifyLeft')"><i class="fa-solid fa-align-left"></i></button>
+                <button class="tool-btn icon-btn" onclick="formatText('justifyCenter')"><i class="fa-solid fa-align-center"></i></button>
+                <button class="tool-btn icon-btn" onclick="formatText('justifyRight')"><i class="fa-solid fa-align-right"></i></button>
+                <button class="tool-btn icon-btn" onclick="formatText('justifyFull')"><i class="fa-solid fa-align-justify"></i></button>
+            </div>
+        </div>
+
+        <!-- Zoom / Lupa -->
+        <div class="tool-group">
+            <div class="font-controls-row">
+                <i class="fa-solid fa-magnifying-glass" style="color: #605e5c; margin-right: 5px;"></i>
+                <select id="zoomSelect" class="tool-select" onchange="changeZoom()" style="width: 80px;">
+                    <option value="0.5">50%</option>
+                    <option value="0.75">75%</option>
+                    <option value="1" selected>100%</option>
+                    <option value="1.25">125%</option>
+                    <option value="1.5">150%</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <!-- Niezależnie scrollowany pulpit roboczy -->
+    <div class="workspace" id="workspace" onclick="focusActivePage()">
+        <div class="document-wrapper" id="documentWrapper">
+            <div class="page" contenteditable="true" spellcheck="false"></div>
+        </div>
+    </div>
+
+    <!-- Modal ustawień tekstu źródłowego -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal">
+            <h2>Wprowadź tekst źródłowy do Automatu</h2>
+            <textarea id="customTextInput" placeholder="Wklej tekst..."></textarea>
+            <div class="modal-btns">
+                <button class="btn-cancel" onclick="closeSettings()">Anuluj</button>
+                <button class="btn-save" onclick="saveSettings()">Zapisz i zresetuj</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let sourceText = `Pozytywizm to epoka w literaturze i historii, która pojawiła się po powstaniu styczniowym. Był to czas, kiedy ludzie przestali wierzyć w walkę zbrojną jako sposób na odzyskanie wolności. Zamiast tego zaczęli skupiać się na pracy, nauce i stopniowym rozwoju kraju. Uważali, że tylko w ten sposób można poprawić życie społeczeństwa i wzmocnić naród.
+
+Jednym z najważniejszych nurtów była praca u podstaw. Polegała ona na pomaganiu najbiedniejszym ludziom, szczególnie chłopom i robotnikom. Chodziło o to, żeby uczyć ich czytać, pisać i zdobywać nowe umiejętności. Dzięki temu mogli oni lepiej pracować i poprawić swoją sytuację życiową. Pozytywiści wierzyli, że silne społeczeństwo musi opierać się na wszystkich warstwach, a nie tylko na bogatych.
+
+Kolejnym ważnym nurtem była praca organiczna. Zakładała ona, że społeczeństwo działa jak jeden organizm, w którym każdy ma swoje zadanie. Jedni pracują w rolnictwie, inni w przemyśle, a jeszcze inni zajmują się nauką czy handlem. Jeśli każda część działa dobrze, to cały „organizm” jest silny. Dlatego pozytywiści chcieli rozwijać gospodarkę, przemysł i handel oraz zachęcali ludzi do współpracy.
+
+Istotnym nurtem był także utylitaryzm. Oznaczał on, że najważniejsze są działania, które przynoszą pożytek jak największej liczbie ludzi. Nie liczyły się tylko idee czy marzenia, ale konkretne efekty. Jeśli coś było dobre dla społeczeństwa, to warto było to robić. Ten sposób myślenia wpływał na podejmowanie decyzji i działania w życiu codziennym.
+
+Duże znaczenie miał również scjentyzm, czyli wiara w naukę. Pozytywiści uważali, że dzięki wiedzy i odkryciom naukowym można rozwiązać wiele problemów. Nauka miała pomagać w rozwoju techniki, medycyny i gospodarki. Dlatego tak ważna była edukacja i zdobywanie wiedzy.
+
+W pozytywizmie pojawił się także nurt związany z emancypacją kobiet. Kobiety zaczęły walczyć o swoje prawa, szczególnie o możliwość nauki i pracy. Wcześniej ich rola była ograniczona głównie do życia rodzinnego. Pozytywiści uważali jednak, że kobiety powinny mieć takie same szanse jak mężczyźni, ponieważ mogą wnieść wiele do społeczeństwa.
+
+Ostatnim ważnym nurtem była asymilacja Żydów. Polegała ona na tym, aby Żydzi mogli być częścią społeczeństwa i mieć takie same prawa jak inni obywatele. Pozytywiści chcieli, aby różne grupy społeczne żyły razem i współpracowały, zamiast się dzielić.
+
+Podsumowując, główne nurty pozytywizmu skupiały się na pracy, nauce i współpracy. Ich celem było wzmocnienie społeczeństwa i poprawa życia ludzi bez użycia przemocy. Dzięki temu kraj miał się rozwijać stopniowo i w sposób trwały.
+`;
+
+        let currentIndex = 0;
+        let isAutoMode = true;
+        const workspace = document.getElementById('workspace');
+        const documentWrapper = document.getElementById('documentWrapper');
+
+        window.onload = () => focusActivePage();
+
+        // Skalowanie (Zoom) obszaru roboczego
+        function changeZoom() {
+            const zoomValue = document.getElementById('zoomSelect').value;
+            documentWrapper.style.transform = `scale(${zoomValue})`;
+        }
+
+        // Tryb (Ręczny / Asystent)
+        function toggleMode() {
+            isAutoMode = !isAutoMode;
+            const modeBtn = document.getElementById('modeBtn');
+            if (isAutoMode) {
+                modeBtn.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles" style="color: #0f6cbd;"></i><span>Asystent</span>';
+            } else {
+                modeBtn.innerHTML = '<i class="fa-solid fa-keyboard" style="color: #242424;"></i><span>Ręcznie</span>';
+            }
+            focusActivePage();
+        }
+
+        // Narzędzia
+        function formatText(command) { document.execCommand(command, false, null); focusActivePage(); }
+        function changeFont() { document.execCommand('fontName', false, document.getElementById('fontFamily').value); focusActivePage(); }
+        function changeFontSize() { document.execCommand('fontSize', false, document.getElementById('fontSize').value); focusActivePage(); }
+
+        // Tworzenie nowej, pustej strony
+        function addPage() {
+            let newPage = document.createElement('div');
+            newPage.className = 'page';
+            newPage.contentEditable = true;
+            newPage.spellcheck = false;
+            documentWrapper.appendChild(newPage);
+            newPage.focus();
+        }
+
+        // Modal (Wklejanie tekstu)
+        function openSettings() { document.getElementById('customTextInput').value = sourceText; document.getElementById('modalOverlay').style.display = 'flex'; }
+        function closeSettings() { document.getElementById('modalOverlay').style.display = 'none'; focusActivePage(); }
+        function saveSettings() {
+            const input = document.getElementById('customTextInput');
+            if(input.value.trim() !== '') {
+                sourceText = input.value;
+                currentIndex = 0;
+                documentWrapper.innerHTML = '<div class="page" contenteditable="true" spellcheck="false"></div>';
+            }
+            closeSettings();
+        }
+
+        // Funkcja znajdująca aktywną stronę
+        function getActivePage() {
+            let active = document.activeElement;
+            if (active && active.classList.contains('page')) return active;
+            let pages = document.querySelectorAll('.page');
+            return pages[pages.length - 1];
+        }
+
+        function focusActivePage() {
+            getActivePage().focus();
+        }
+
+        // Silnik Paginacji
+        function manageOverflow(page) {
+            // Bezpiecznik: Uruchom tylko gdy faktycznie zawartość jest większa niż A4
+            if (page.scrollHeight <= page.clientHeight + 1) return;
+
+            let newPage = page.nextElementSibling;
+            if (!newPage || !newPage.classList.contains('page')) {
+                newPage = document.createElement('div');
+                newPage.className = 'page';
+                newPage.contentEditable = true;
+                newPage.spellcheck = false;
+                documentWrapper.insertBefore(newPage, page.nextSibling);
+            }
+
+            // Przenoszenie nadmiarowego tekstu na nową stronę (zabezpieczone pętlą max)
+            let maxLoops = 200; 
+            while (page.scrollHeight > page.clientHeight + 1 && page.lastChild && maxLoops > 0) {
+                let last = page.lastChild;
+                maxLoops--;
+
+                if (last.nodeType === Node.TEXT_NODE) {
+                    let text = last.nodeValue;
+                    if (text.trim() === '') { page.removeChild(last); continue; }
+                    
+                    let lastSpace = text.lastIndexOf(' ');
+                    if (lastSpace === -1) {
+                        newPage.prepend(last);
+                    } else {
+                        let keep = text.substring(0, lastSpace);
+                        let move = text.substring(lastSpace + 1);
+                        last.nodeValue = keep;
+                        newPage.prepend(document.createTextNode(move + " "));
+                    }
+                } else {
+                    newPage.prepend(last);
+                }
+            }
+
+            // Jeśli nowa strona też została "przelana" (np. duży blok wklejonego tekstu), wykonaj lawinowo na nowej:
+            if (newPage.scrollHeight > newPage.clientHeight + 1) {
+                manageOverflow(newPage);
+            }
+        }
+
+        // Przeprowadzanie zmian w locie (również gdy sam usuniesz czy dodasz Enter)
+        documentWrapper.addEventListener('input', function(e) {
+            if (e.target.classList.contains('page')) {
+                manageOverflow(e.target);
+            }
+        });
+
+        // Wprowadzanie klawiszy (Asystent i blokada)
+        workspace.addEventListener('keydown', function(e) {
+            if (!isAutoMode) return;
+
+            // Przepuszczanie wklejania (ctrl+v itp.)
+            if (e.ctrlKey || e.altKey || e.metaKey) return;
+            
+            // UWAGA: PRZEPUSZCZANIE KLUCZOWYCH KLAWISZY – "ENTER" JEST TERAZ DOZWOLONY
+            const allowedKeys =['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Shift', 'CapsLock', 'Tab', 'PageUp', 'PageDown', 'Home', 'End', 'Backspace', 'Enter'];
+            if (allowedKeys.includes(e.key)) return;
+
+            // Wykrywanie fizycznych liter do posuwania bota
+            const isLetter = /^[a-zA-ZąćęłńóśźżĄĆĘŁŃÓŚŹŻ]$/i.test(e.key);
+            
+            // Blokada losowych znaczków i spacji by bot pisał idealnie czysto
+            e.preventDefault();
+
+            if (isLetter && currentIndex < sourceText.length) {
+                let charsToInsert = "";
+                
+                // Automatyczne dopieranie znaków białych i nowej linii z oryginalnego tekstu
+                while(currentIndex < sourceText.length) {
+                    let char = sourceText.charAt(currentIndex);
+                    charsToInsert += char;
+                    currentIndex++;
+                    if (char !== ' ' && char !== '\n' && char !== '\r' && char !== '\t') {
+                        break; 
+                    }
+                }
+
+                let targetPage = getActivePage();
+
+                // Wstrzykiwanie znaków
+                for (let c of charsToInsert) {
+                    if (c === '\n') {
+                        document.execCommand('insertLineBreak');
+                    } else {
+                        document.execCommand('insertText', false, c);
+                    }
+                }
+
+                // Natychmiastowe odpalenie przesuwania na nową stronę gdy przekroczy A4
+                if (targetPage.scrollHeight > targetPage.clientHeight) {
+                    manageOverflow(targetPage);
+                    let newPage = targetPage.nextElementSibling;
+                    if (newPage) {
+                        newPage.focus();
+                        let range = document.createRange();
+                        range.selectNodeContents(newPage);
+                        range.collapse(false);
+                        let sel = window.getSelection();
+                        sel.removeAllRanges();
+                        sel.addRange(range);
+                    }
+                }
+                
+                // UWAGA: USUNIĘTO AUTOMATYCZNY SCROLL! Ekran nie będzie zjeżdżał, jeśli go sam nie przewiniesz.
+            }
+        });
+
+        // Pobieranie PDF w 100% z oryginalnymi stronami
+        function downloadPDF() {
+            window.scrollTo(0, 0); // Scroll z rzędu w tle przed screenshotem
+            
+            // Zapisanie i reset oryginalnego przybliżenia na moment przed drukiem
+            const oldTransform = documentWrapper.style.transform;
+            documentWrapper.style.transform = 'scale(1)';
+            documentWrapper.classList.add('pdf-mode');
+            
+            const opt = {
+                margin:       0,
+                filename:     'Dokument.pdf',
+                image:        { type: 'jpeg', quality: 1 },
+                html2canvas:  { scale: 2, useCORS: true },
+                jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' },
+                pagebreak:    { mode:['css', 'legacy'] }
+            };
+
+            html2pdf().set(opt).from(documentWrapper).save().then(() => {
+                documentWrapper.classList.remove('pdf-mode');
+                documentWrapper.style.transform = oldTransform; // Przywrócenie Zoomu
+            });
+        }
+    </script>
+</body>
+</html>
